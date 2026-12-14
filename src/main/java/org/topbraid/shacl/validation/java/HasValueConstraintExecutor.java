@@ -23,7 +23,7 @@ class HasValueConstraintExecutor extends AbstractNativeConstraintExecutor {
             Collection<RDFNode> valueNodes = engine.getValueNodes(constraint, focusNode);
             valueNodeCount += valueNodes.size();
             if (!valueNodes.contains(hasValue)) {
-                engine.createValidationResult(constraint, focusNode, null, () -> "Does not have value " + engine.getLabelFunction().apply(hasValue));
+                engine.createValidationResult(constraint, focusNode, null, "hasValue.violation", () -> new Object[]{engine.getLabelFunction().apply(hasValue)});
             }
             engine.checkCanceled();
         }

@@ -32,7 +32,7 @@ class InConstraintExecutor extends AbstractNativeConstraintExecutor {
             for (RDFNode valueNode : engine.getValueNodes(constraint, focusNode)) {
                 valueNodeCount++;
                 if (!ins.contains(valueNode)) {
-                    engine.createValidationResult(constraint, focusNode, valueNode, () -> "Not a value from the sh:in enumeration");
+                    engine.createValidationResult(constraint, focusNode, valueNode, "in.violation", null);
                 }
             }
             engine.checkCanceled();

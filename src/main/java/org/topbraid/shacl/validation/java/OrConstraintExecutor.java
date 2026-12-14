@@ -44,8 +44,8 @@ class OrConstraintExecutor extends AbstractShapeListConstraintExecutor {
                 for (RDFNode valueNode : engine.getValueNodes(constraint, focusNode)) {
                     valueNodeCount++;
                     if (!valueNode.isLiteral() || !datatypeURIs.contains(valueNode.asNode().getLiteralDatatypeURI()) || !valueNode.asNode().getLiteralDatatype().isValid(valueNode.asNode().getLiteralLexicalForm())) {
-                        engine.createValidationResult(constraint, focusNode, valueNode, () -> "Value must have one of the following datatypes: " +
-                                                                                              datatypeURIs.stream().map(uri -> engine.getLabelFunction().apply(focusNode.getModel().getResource(uri))).collect(Collectors.joining(", ")));
+                        engine.createValidationResult(constraint, focusNode, valueNode, "or.datatypes.violation", () -> new Object[]{
+                                                                                              datatypeURIs.stream().map(uri -> engine.getLabelFunction().apply(focusNode.getModel().getResource(uri))).collect(Collectors.joining(", "))});
                     }
                 }
                 engine.checkCanceled();
@@ -63,7 +63,7 @@ class OrConstraintExecutor extends AbstractShapeListConstraintExecutor {
                         }
                     }
                     if (!hasOne) {
-                        engine.createValidationResult(constraint, focusNode, valueNode, () -> "Value must have at least one of the following shapes: " + shapeLabelsList(engine));
+                        engine.createValidationResult(constraint, focusNode, valueNode, "or.violation", () -> new Object[]{shapeLabelsList(engine)});
                     }
                 }
             }

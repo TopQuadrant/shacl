@@ -81,12 +81,12 @@ class QualifiedValueShapeConstraintExecutor extends AbstractNativeConstraintExec
                 }
             }
             if (maxCount != null && count > maxCount) {
-                Resource result = engine.createValidationResult(constraint, focusNode, null, () -> "More than " + maxCount + " values have shape " + engine.getLabelFunction().apply(valueShape));
+                Resource result = engine.createValidationResult(constraint, focusNode, null, "qualifiedMaxCount.violation", () -> new Object[]{maxCount, engine.getLabelFunction().apply(valueShape)});
                 result.removeAll(SH.sourceConstraintComponent);
                 result.addProperty(SH.sourceConstraintComponent, SH.QualifiedMaxCountConstraintComponent);
             }
             if (minCount != null && count < minCount) {
-                Resource result = engine.createValidationResult(constraint, focusNode, null, () -> "Less than " + minCount + " values have shape " + engine.getLabelFunction().apply(valueShape));
+                Resource result = engine.createValidationResult(constraint, focusNode, null, "qualifiedMinCount.violation", () -> new Object[]{minCount, engine.getLabelFunction().apply(valueShape)});
                 result.removeAll(SH.sourceConstraintComponent);
                 result.addProperty(SH.sourceConstraintComponent, SH.QualifiedMinCountConstraintComponent);
             }

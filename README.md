@@ -43,6 +43,7 @@ There is also an [Example Test Case](../master/src/test/java/org/topbraid/shacl/
 - [Application dependency](#application-dependency)
 - [Docker](#docker-usage)
 - [Command line](#command-line-usage)
+- [Translating validation messages](#translating-validation-messages)
 
 ## Application dependency
 
@@ -58,6 +59,27 @@ Releases are available in the [central maven repository](https://mvnrepository.c
   <version>*VER*</version>
 </dependency>
 ```
+
+### Translating validation messages
+
+When a shape has no `sh:message`, the engine writes a default `sh:resultMessage`, in English and without a language tag.
+To get these messages in other languages, set the languages in the configuration:
+
+```java
+ValidationEngineConfiguration configuration = new ValidationEngineConfiguration()
+        .setMessageLanguages("ja", "en");
+Resource report = ValidationUtil.validateModel(dataModel, shapesModel, configuration);
+```
+
+Each result then gets one language-tagged `sh:resultMessage` for each of these languages that has a translation
+(if none has, it gets the English message without language tag).
+
+The messages are read from `org/topbraid/shacl/validation/messages/messages_<language>.properties` on the classpath.
+To add a language, copy
+[messages.properties](src/main/resources/org/topbraid/shacl/validation/messages/messages.properties),
+which lists every message key and its arguments, translate it, and put it on the classpath of your application
+(for example in a separate JAR). To read messages from somewhere else, implement
+`org.topbraid.shacl.validation.messages.MessageProvider` and pass it to `setMessageProvider`.
 
 ## Docker Usage
 

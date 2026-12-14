@@ -47,17 +47,17 @@ class ClassConstraintExecutor extends AbstractNativeConstraintExecutor {
 
     private void validate(Constraint constraint, ValidationEngine engine, Resource classNode, RDFNode focusNode, RDFNode valueNode) {
         if (valueNode.isLiteral()) {
-            engine.createValidationResult(constraint, focusNode, valueNode, () -> "Value must be an instance of " + engine.getLabel(classNode));
+            engine.createValidationResult(constraint, focusNode, valueNode, "class.violation", () -> new Object[]{engine.getLabel(classNode)});
         } else {
             ClassesCache cache = engine.getClassesCache();
             if (cache != null) {
                 Predicate<Resource> pred = cache.getPredicate(classNode.inModel(valueNode.getModel()));
                 if (!pred.test((Resource) valueNode)) {
-                    engine.createValidationResult(constraint, focusNode, valueNode, () -> "Value must be an instance of " + engine.getLabel(classNode));
+                    engine.createValidationResult(constraint, focusNode, valueNode, "class.violation", () -> new Object[]{engine.getLabel(classNode)});
                 }
             } else if (!JenaUtil.hasIndirectType((Resource) valueNode, classNode)) {
                 // No cache: possibly walk superclasses for each call
-                engine.createValidationResult(constraint, focusNode, valueNode, () -> "Value must be an instance of " + engine.getLabel(classNode));
+                engine.createValidationResult(constraint, focusNode, valueNode, "class.violation", () -> new Object[]{engine.getLabel(classNode)});
             }
         }
     }

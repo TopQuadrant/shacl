@@ -26,7 +26,7 @@ class DisjointConstraintExecutor extends AbstractNativeConstraintExecutor {
                 for (RDFNode valueNode : engine.getValueNodes(constraint, focusNode)) {
                     valueNodeCount++;
                     if (((Resource) focusNode).hasProperty(disjointPredicate, valueNode)) {
-                        engine.createValidationResult(constraint, focusNode, valueNode, () -> "Property must not share any values with " + engine.getLabelFunction().apply(disjointPredicate));
+                        engine.createValidationResult(constraint, focusNode, valueNode, "disjoint.violation", () -> new Object[]{engine.getLabelFunction().apply(disjointPredicate)});
                     }
                 }
             }

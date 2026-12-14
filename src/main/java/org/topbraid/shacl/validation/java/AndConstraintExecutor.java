@@ -32,7 +32,7 @@ class AndConstraintExecutor extends AbstractShapeListConstraintExecutor {
                     Model nestedResults = hasShape(engine, constraint, focusNode, valueNode, shape, true);
                     return nestedResults != null;
                 })) {
-                    engine.createValidationResult(constraint, focusNode, valueNode, () -> "Value must have all of the following shapes: " + shapeLabelsList(engine));
+                    engine.createValidationResult(constraint, focusNode, valueNode, "and.violation", () -> new Object[]{shapeLabelsList(engine)});
                 }
             }
         }

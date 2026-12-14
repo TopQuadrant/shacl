@@ -15,8 +15,8 @@ class MinLengthConstraintExecutor extends AbstractLengthConstraintExecutor {
 
 
     @Override
-    protected String getComparisonString() {
-        return "less";
+    protected String getMessageKey() {
+        return "minLength.violation";
     }
 
 

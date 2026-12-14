@@ -1,8 +1,15 @@
 package org.topbraid.shacl.validation;
 
 import org.apache.jena.rdf.model.Resource;
+import org.topbraid.shacl.validation.messages.MessageProvider;
+import org.topbraid.shacl.validation.messages.PropertiesMessageProvider;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -22,6 +29,15 @@ public class ValidationEngineConfiguration {
     // By default collect all possible errors
     private int validationErrorBatch = -1;
 
+    // Shared, so that every engine uses the same cache of messages
+    private static final MessageProvider DEFAULT_MESSAGE_PROVIDER = new PropertiesMessageProvider();
+
+    // By default use the messages that come with the engine
+    private MessageProvider messageProvider = DEFAULT_MESSAGE_PROVIDER;
+
+    // By default produce English messages without language tag
+    private List<String> messageLanguages = Collections.emptyList();
+
 
     /**
      * Creates a clone of this, with exactly the same values.
@@ -33,6 +49,8 @@ public class ValidationEngineConfiguration {
         c.skippedConstraintComponents = new HashSet<>(this.skippedConstraintComponents);
         c.validateShapes = this.validateShapes;
         c.validationErrorBatch = this.validationErrorBatch;
+        c.messageProvider = this.messageProvider;
+        c.messageLanguages = this.messageLanguages;
         return c;
     }
 
@@ -109,5 +127,62 @@ public class ValidationEngineConfiguration {
 
     public void addSkippedConstraintComponent(Resource component) {
         skippedConstraintComponents.add(component);
+    }
+
+
+    /**
+     * Gets the provider of the default sh:resultMessage texts, used for constraints whose shape has no sh:message.
+     *
+     * @return the message provider (by default a {@link PropertiesMessageProvider} for the messages that come with the engine)
+     */
+    public MessageProvider getMessageProvider() {
+        return messageProvider;
+    }
+
+    /**
+     * Sets the provider of the default sh:resultMessage texts, used for constraints whose shape has no sh:message.
+     *
+     * @param messageProvider the message provider, not null
+     * @return this configuration
+     */
+    public ValidationEngineConfiguration setMessageProvider(MessageProvider messageProvider) {
+        this.messageProvider = Objects.requireNonNull(messageProvider, "messageProvider");
+        return this;
+    }
+
+    /**
+     * Gets the languages of the default sh:resultMessage texts.
+     *
+     * @return the language tags, in order (empty by default)
+     * @see #setMessageLanguages(List)
+     */
+    public List<String> getMessageLanguages() {
+        return messageLanguages;
+    }
+
+    /**
+     * Sets the languages of the default sh:resultMessage texts, used for constraints whose shape has no sh:message.
+     * For each language that the message provider has a message in, the result gets one sh:resultMessage
+     * with that language tag, e.g. "..."@ja. Languages without a message are left out; if none of them has one,
+     * the result gets the English message without language tag.
+     * With no languages (the default), each result gets the English message without language tag.
+     *
+     * @param languageTags BCP 47 language tags such as "en", "ja" or "pt-BR"
+     * @return this configuration
+     */
+    public ValidationEngineConfiguration setMessageLanguages(List<String> languageTags) {
+        this.messageLanguages = Collections.unmodifiableList(new ArrayList<>(languageTags));
+        return this;
+    }
+
+    /**
+     * Sets the languages of the default sh:resultMessage texts.
+     *
+     * @param languageTags BCP 47 language tags such as "en", "ja" or "pt-BR"
+     * @return this configuration
+     * @see #setMessageLanguages(List)
+     */
+    public ValidationEngineConfiguration setMessageLanguages(String... languageTags) {
+        return setMessageLanguages(Arrays.asList(languageTags));
     }
 }

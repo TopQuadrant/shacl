@@ -44,7 +44,7 @@ public class ExpressionConstraintExecutor implements ConstraintExecutor {
             for (RDFNode valueNode : engine.getValueNodes(constraint, focusNode)) {
                 List<RDFNode> results = expr.eval(valueNode, engine).toList();
                 if (results.size() != 1 || !JenaDatatypes.TRUE.equals(results.getFirst())) {
-                    Resource result = engine.createValidationResult(constraint, focusNode, valueNode, () -> "Expression does not evaluate to true");
+                    Resource result = engine.createValidationResult(constraint, focusNode, valueNode, "expression.violation", null);
                     result.addProperty(SH.sourceConstraint, constraint.getParameterValue());
                     if (constraint.getParameterValue() instanceof Resource && ((Resource) constraint.getParameterValue()).hasProperty(SH.message)) {
                         for (Statement s : ((Resource) constraint.getParameterValue()).listProperties(SH.message).toList()) {

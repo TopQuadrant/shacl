@@ -45,11 +45,11 @@ class PatternConstraintExecutor extends AbstractNativeConstraintExecutor {
             for (RDFNode valueNode : engine.getValueNodes(constraint, focusNode)) {
                 valueNodeCount++;
                 if (valueNode.isAnon()) {
-                    engine.createValidationResult(constraint, focusNode, valueNode, () -> "Blank node cannot match pattern");
+                    engine.createValidationResult(constraint, focusNode, valueNode, "pattern.blankNode", null);
                 } else {
                     String str = NodeFunctions.str(valueNode.asNode());
                     if (!pattern.matcher(str).find()) {
-                        engine.createValidationResult(constraint, focusNode, valueNode, () -> "Value does not match pattern \"" + this.patternString + "\"");
+                        engine.createValidationResult(constraint, focusNode, valueNode, "pattern.violation", () -> new Object[]{this.patternString});
                     }
                 }
             }

@@ -16,14 +16,14 @@ import java.util.function.Predicate;
 
 abstract class AbstractLessThanConstraintExecutor extends AbstractNativeConstraintExecutor {
 
-    private String operator;
+    private String messageKey;
 
     private Predicate<Integer> test;
 
 
-    AbstractLessThanConstraintExecutor(Predicate<Integer> test, String operator) {
+    AbstractLessThanConstraintExecutor(Predicate<Integer> test, String messageKey) {
         this.test = test;
-        this.operator = operator;
+        this.messageKey = messageKey;
     }
 
     @Override
@@ -43,10 +43,10 @@ abstract class AbstractLessThanConstraintExecutor extends AbstractNativeConstrai
                         try {
                             int cmp = NodeValue.compare(v, o);
                             if (test.test(cmp)) {
-                                engine.createValidationResult(constraint, focusNode, valueNode, () -> "Value is not " + operator + " " + engine.getLabelFunction().apply(otherNode));
+                                engine.createValidationResult(constraint, focusNode, valueNode, messageKey, () -> new Object[]{engine.getLabelFunction().apply(otherNode)});
                             }
                         } catch (ExprNotComparableException ex) {
-                            engine.createValidationResult(constraint, focusNode, valueNode, () -> "Cannot compare with " + engine.getLabelFunction().apply(otherNode));
+                            engine.createValidationResult(constraint, focusNode, valueNode, "comparison.notComparable", () -> new Object[]{engine.getLabelFunction().apply(otherNode)});
                         }
                     }
                 }

@@ -37,6 +37,7 @@ import org.topbraid.shacl.arq.SHACLPaths;
 import org.topbraid.shacl.engine.*;
 import org.topbraid.shacl.engine.filters.ExcludeMetaShapesFilter;
 import org.topbraid.shacl.expr.NodeExpression;
+import org.topbraid.shacl.validation.messages.MessageProvider;
 import org.topbraid.shacl.expr.NodeExpressionFactory;
 import org.topbraid.shacl.model.SHNodeShape;
 import org.topbraid.shacl.model.SHPropertyShape;
@@ -52,6 +53,7 @@ import org.topbraid.shacl.vocabulary.SH;
 import java.net.URI;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -82,6 +84,8 @@ public class ValidationEngine extends AbstractEngine {
     private ClassesCache classesCache;
 
     private ValidationEngineConfiguration configuration;
+
+    private static final ValidationEngineConfiguration DEFAULT_CONFIGURATION = new ValidationEngineConfiguration();
 
     // Can be used to drop certain focus nodes from validation
     private Predicate<RDFNode> focusNodeFilter;
@@ -216,7 +220,51 @@ public class ValidationEngine extends AbstractEngine {
     }
 
 
+    /**
+     * Creates a validation result, with the sh:message values of the constraint's shape as sh:resultMessage,
+     * or else the given default message.
+     * The default message has no language tag: prefer
+     * {@link #createValidationResult(Constraint, RDFNode, RDFNode, String, Supplier)}, which produces it in the
+     * configured languages.
+     *
+     * @param constraint     the constraint that was violated
+     * @param focusNode      the focus node
+     * @param value          the value node, or null
+     * @param defaultMessage the message to use if the shape has no sh:message, or null
+     * @return the new result
+     */
     public Resource createValidationResult(Constraint constraint, RDFNode focusNode, RDFNode value, Supplier<String> defaultMessage) {
+        return createValidationResult(constraint, focusNode, value, result -> {
+            if (defaultMessage != null) {
+                String m = defaultMessage.get();
+                if (m != null) {
+                    result.addProperty(SH.resultMessage, m);
+                }
+            }
+        });
+    }
+
+
+    /**
+     * Creates a validation result, with the sh:message values of the constraint's shape as sh:resultMessage,
+     * or else the default message for a key, in the languages of the configuration
+     * (see {@link #addMessages(Resource, Property, String, Object...)}).
+     *
+     * @param constraint  the constraint that was violated
+     * @param focusNode   the focus node
+     * @param value       the value node, or null
+     * @param messageKey  the key of the default message, e.g. minCount.violation
+     * @param messageArgs supplies the arguments of the default message, or null if it has none:
+     *                    only called if the default message is used
+     * @return the new result
+     */
+    public Resource createValidationResult(Constraint constraint, RDFNode focusNode, RDFNode value, String messageKey, Supplier<Object[]> messageArgs) {
+        return createValidationResult(constraint, focusNode, value,
+                result -> addMessages(result, SH.resultMessage, messageKey, messageArgs == null ? new Object[0] : messageArgs.get()));
+    }
+
+
+    private Resource createValidationResult(Constraint constraint, RDFNode focusNode, RDFNode value, Consumer<Resource> addDefaultMessage) {
         Resource result = createResult(SH.ValidationResult, constraint, focusNode);
         if (value != null) {
             result.addProperty(SH.value, value);
@@ -227,13 +275,42 @@ public class ValidationEngine extends AbstractEngine {
         Collection<RDFNode> messages = constraint.getMessages();
         if (!messages.isEmpty()) {
             messages.forEach(message -> result.addProperty(SH.resultMessage, message));
-        } else if (defaultMessage != null) {
-            String m = defaultMessage.get();
-            if (m != null) {
-                result.addProperty(SH.resultMessage, m);
-            }
+        } else {
+            addDefaultMessage.accept(result);
         }
         return result;
+    }
+
+
+    /**
+     * Adds a message of the configuration's {@link MessageProvider} to a resource,
+     * once for each of the configuration's message languages that the provider has it in, with that language tag.
+     * If no languages are configured, or the provider has the message in none of them,
+     * adds the English message without language tag.
+     *
+     * @param subject  the resource to add the message to
+     * @param property the property to add it with, usually sh:resultMessage
+     * @param key      the message key
+     * @param args     the arguments of the message
+     */
+    public void addMessages(Resource subject, Property property, String key, Object... args) {
+        ValidationEngineConfiguration config = configuration != null ? configuration : DEFAULT_CONFIGURATION;
+        MessageProvider provider = config.getMessageProvider();
+        boolean added = false;
+        for (String languageTag : config.getMessageLanguages()) {
+            String message = provider.getMessage(key, Locale.forLanguageTag(languageTag), args);
+            if (message != null) {
+                subject.addProperty(property, message, languageTag);
+                added = true;
+            }
+        }
+        if (!added) {
+            String message = provider.getMessage(key, Locale.ENGLISH, args);
+            if (message == null && provider != DEFAULT_CONFIGURATION.getMessageProvider()) {
+                message = DEFAULT_CONFIGURATION.getMessageProvider().getMessage(key, Locale.ENGLISH, args);
+            }
+            subject.addProperty(property, message != null ? message : key);
+        }
     }
 
 
@@ -585,7 +662,7 @@ public class ValidationEngine extends AbstractEngine {
             executor = constraint.getExecutor();
         } catch (Exception ex) {
             Resource result = createResult(DASH.FailureResult, constraint, constraint.getShapeResource());
-            result.addProperty(SH.resultMessage, "Failed to create validator: " + ExceptionUtil.getDeepMessage(ex));
+            addMessages(result, SH.resultMessage, "failure.createValidator", ExceptionUtil.getDeepMessage(ex));
             return;
         }
         if (executor != null) {
@@ -594,7 +671,7 @@ public class ValidationEngine extends AbstractEngine {
                     executor.executeConstraint(constraint, this, focusNodes);
                 } catch (Exception ex) {
                     Resource result = createResult(DASH.FailureResult, constraint, constraint.getShapeResource());
-                    result.addProperty(SH.resultMessage, "Exception during validation: " + ExceptionUtil.getDeepMessage(ex));
+                    addMessages(result, SH.resultMessage, "failure.exception", ExceptionUtil.getDeepMessage(ex));
                 }
             } else {
                 executor.executeConstraint(constraint, this, focusNodes);
