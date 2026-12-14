@@ -33,6 +33,8 @@ PARAMETER:
         adds the blank nodes to the validation report
     -noImports [OPTIONAL]
         disables the import of external ontologies
+    -messageLanguages de,en [OPTIONAL]
+        produces the default validation messages in these languages, as language-tagged literals
 EOF
 	exit 1
 fi

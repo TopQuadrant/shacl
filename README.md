@@ -67,7 +67,7 @@ To get these messages in other languages, set the languages in the configuration
 
 ```java
 ValidationEngineConfiguration configuration = new ValidationEngineConfiguration()
-        .setMessageLanguages("ja", "en");
+        .setMessageLanguages("de", "en");
 Resource report = ValidationUtil.validateModel(dataModel, shapesModel, configuration);
 ```
 
@@ -80,6 +80,22 @@ To add a language, copy
 which lists every message key and its arguments, translate it, and put it on the classpath of your application
 (for example in a separate JAR). To read messages from somewhere else, implement
 `org.topbraid.shacl.validation.messages.MessageProvider` and pass it to `setMessageProvider`.
+
+The command line tools and the Docker image take the languages as the `-messageLanguages` option:
+
+```
+shaclvalidate.sh -datafile myfile.ttl -shapesfile myshapes.ttl -messageLanguages de,en
+```
+
+To add a translation to them, package the properties file as a JAR
+(`jar cf shacl-messages-de.jar org/topbraid/shacl/validation/messages/messages_de.properties`) and copy it into the
+`lib` folder of the binary distribution, or mount it into the Docker image's `lib` folder:
+
+```
+docker run --rm -v /path/to/data:/data \
+    -v /path/to/shacl-messages-de.jar:/app/shacl-VER/lib/shacl-messages-de.jar \
+    ghcr.io/ashleycaselli/shacl:VER validate -datafile /data/myfile.ttl -messageLanguages de,en
+```
 
 ## Docker Usage
 
@@ -125,6 +141,8 @@ PARAMETERS:
         adds the blank nodes to the validation report
     -noImports [OPTIONAL]
         disables the import of external ontologies
+    -messageLanguages de,en [OPTIONAL]
+        produces the default validation messages in these languages, as language-tagged literals
 ```
 
 ### Build image locally
