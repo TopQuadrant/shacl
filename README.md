@@ -43,6 +43,7 @@ There is also an [Example Test Case](../master/src/test/java/org/topbraid/shacl/
 - [Application dependency](#application-dependency)
 - [Docker](#docker-usage)
 - [Command line](#command-line-usage)
+- [Translating validation messages](#translating-validation-messages)
 
 ## Application dependency
 
@@ -57,6 +58,43 @@ Releases are available in the [central maven repository](https://mvnrepository.c
   <artifactId>shacl</artifactId>
   <version>*VER*</version>
 </dependency>
+```
+
+### Translating validation messages
+
+When a shape has no `sh:message`, the engine writes a default `sh:resultMessage`, in English and without a language tag.
+To get these messages in other languages, set the languages in the configuration:
+
+```java
+ValidationEngineConfiguration configuration = new ValidationEngineConfiguration()
+        .setMessageLanguages("de", "en");
+Resource report = ValidationUtil.validateModel(dataModel, shapesModel, configuration);
+```
+
+Each result then gets one language-tagged `sh:resultMessage` for each of these languages that has a translation
+(if none has, it gets the English message without language tag).
+
+The messages are read from `org/topbraid/shacl/validation/messages/messages_<language>.properties` on the classpath.
+To add a language, copy
+[messages.properties](src/main/resources/org/topbraid/shacl/validation/messages/messages.properties),
+which lists every message key and its arguments, translate it, and put it on the classpath of your application
+(for example in a separate JAR). To read messages from somewhere else, implement
+`org.topbraid.shacl.validation.messages.MessageProvider` and pass it to `setMessageProvider`.
+
+The command line tools and the Docker image take the languages as the `-messageLanguages` option:
+
+```
+shaclvalidate.sh -datafile myfile.ttl -shapesfile myshapes.ttl -messageLanguages de,en
+```
+
+To add a translation to them, package the properties file as a JAR
+(`jar cf shacl-messages-de.jar org/topbraid/shacl/validation/messages/messages_de.properties`) and copy it into the
+`lib` folder of the binary distribution, or mount it into the Docker image's `lib` folder:
+
+```
+docker run --rm -v /path/to/data:/data \
+    -v /path/to/shacl-messages-de.jar:/app/shacl-VER/lib/shacl-messages-de.jar \
+    ghcr.io/ashleycaselli/shacl:VER validate -datafile /data/myfile.ttl -messageLanguages de,en
 ```
 
 ## Docker Usage
@@ -103,6 +141,8 @@ PARAMETERS:
         adds the blank nodes to the validation report
     -noImports [OPTIONAL]
         disables the import of external ontologies
+    -messageLanguages de,en [OPTIONAL]
+        produces the default validation messages in these languages, as language-tagged literals
 ```
 
 ### Build image locally

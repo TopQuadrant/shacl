@@ -15,8 +15,8 @@ class MaxLengthConstraintExecutor extends AbstractLengthConstraintExecutor {
 
 
     @Override
-    protected String getComparisonString() {
-        return "more";
+    protected String getMessageKey() {
+        return "maxLength.violation";
     }
 
 

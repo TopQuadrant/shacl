@@ -33,15 +33,15 @@ class LanguageInConstraintExecutor extends AbstractNativeConstraintExecutor {
             for (RDFNode valueNode : engine.getValueNodes(constraint, focusNode)) {
                 valueNodeCount++;
                 if (!valueNode.isLiteral()) {
-                    engine.createValidationResult(constraint, focusNode, valueNode, () -> "Not a literal");
+                    engine.createValidationResult(constraint, focusNode, valueNode, "languageIn.notLiteral", null);
                 } else {
                     String lang = valueNode.asLiteral().getLanguage();
                     if (lang.isEmpty()) {
                         if (!langs.contains(lang)) {
-                            engine.createValidationResult(constraint, focusNode, valueNode, () -> "Value without language tag");
+                            engine.createValidationResult(constraint, focusNode, valueNode, "languageIn.noLanguage", null);
                         }
                     } else if (!langMatches(lang)) {
-                        engine.createValidationResult(constraint, focusNode, valueNode, () -> "Value does not have a matching language tag");
+                        engine.createValidationResult(constraint, focusNode, valueNode, "languageIn.violation", null);
                     }
                 }
             }

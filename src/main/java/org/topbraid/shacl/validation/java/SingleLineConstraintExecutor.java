@@ -24,11 +24,11 @@ class SingleLineConstraintExecutor extends AbstractNativeConstraintExecutor {
                 for (RDFNode valueNode : engine.getValueNodes(constraint, focusNode)) {
                     valueNodeCount++;
                     if (!valueNode.isLiteral()) {
-                        engine.createValidationResult(constraint, focusNode, valueNode, () -> "Not a literal");
+                        engine.createValidationResult(constraint, focusNode, valueNode, "singleLine.notLiteral", null);
                     } else {
                         String lex = valueNode.asNode().getLiteralLexicalForm();
                         if (lex.contains("\n") || lex.contains("\r")) {
-                            engine.createValidationResult(constraint, focusNode, valueNode, () -> "Must not contain line breaks");
+                            engine.createValidationResult(constraint, focusNode, valueNode, "singleLine.violation", null);
                         }
                     }
                 }

@@ -33,9 +33,8 @@ class XoneConstraintExecutor extends AbstractShapeListConstraintExecutor {
                     return nestedResults == null;
                 }).count();
                 if (count != 1) {
-                    engine.createValidationResult(constraint, focusNode, valueNode, () ->
-                            "Value must have exactly one of the following " + shapes.size() + " shapes but conforms to " + count + ": " + shapeLabelsList(engine)
-                    );
+                    engine.createValidationResult(constraint, focusNode, valueNode, "xone.violation",
+                            () -> new Object[]{shapes.size(), count, shapeLabelsList(engine)});
                 }
             }
         }

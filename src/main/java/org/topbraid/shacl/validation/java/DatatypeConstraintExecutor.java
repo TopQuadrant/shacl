@@ -61,13 +61,14 @@ public class DatatypeConstraintExecutor extends AbstractNativeConstraintExecutor
         RDFNode datatypeNode = constraint.getParameterValue();
         String datatypeURI = datatypeNode.asNode().getURI();
         RDFDatatype datatype = NodeFactory.getType(datatypeURI);
-        String message = "Value must be a valid literal of type " + ((Resource) datatypeNode).getLocalName() + (datatypeNode.equals(XSD.date) ? " e.g. ('YYYY-MM-DD')" : "");
+        String messageKey = datatypeNode.equals(XSD.date) ? "datatype.date.violation" : "datatype.violation";
+        Object[] messageArgs = {((Resource) datatypeNode).getLocalName()};
 
         long valueNodeCount = 0;
         for (RDFNode focusNode : focusNodes) {
             for (RDFNode valueNode : engine.getValueNodes(constraint, focusNode)) {
                 valueNodeCount++;
-                validate(constraint, engine, message, datatypeURI, datatype, focusNode, valueNode);
+                validate(constraint, engine, messageKey, messageArgs, datatypeURI, datatype, focusNode, valueNode);
             }
             engine.checkCanceled();
         }
@@ -91,7 +92,7 @@ public class DatatypeConstraintExecutor extends AbstractNativeConstraintExecutor
     }
 
 
-    private void validate(Constraint constraint, ValidationEngine engine, String message, String datatypeURI, RDFDatatype datatype, RDFNode focusNode, RDFNode valueNode) {
+    private void validate(Constraint constraint, ValidationEngine engine, String messageKey, Object[] messageArgs, String datatypeURI, RDFDatatype datatype, RDFNode focusNode, RDFNode valueNode) {
         if (!valueNode.isLiteral() || !datatypeURI.equals(valueNode.asNode().getLiteralDatatypeURI()) || !datatype.isValid(valueNode.asNode().getLiteralLexicalForm())) {
 
             // TBS-1629: Ignore violations of mapped datatypes, e.g. actual literal is xsd:integer and sh:datatype is xsd:nonNegativeInteger
@@ -104,7 +105,7 @@ public class DatatypeConstraintExecutor extends AbstractNativeConstraintExecutor
                 }
             }
 
-            engine.createValidationResult(constraint, focusNode, valueNode, () -> message);
+            engine.createValidationResult(constraint, focusNode, valueNode, messageKey, () -> messageArgs);
         }
     }
 }

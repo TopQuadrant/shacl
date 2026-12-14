@@ -33,7 +33,7 @@ class UniqueLangConstraintExecutor extends AbstractNativeConstraintExecutor {
                         if (langs.contains(lang)) {
                             if (!reported.contains(lang)) {
                                 reported.add(lang);
-                                engine.createValidationResult(constraint, focusNode, null, () -> "Language \"" + lang + "\" used more than once");
+                                engine.createValidationResult(constraint, focusNode, null, "uniqueLang.violation", () -> new Object[]{lang});
                             }
                         } else {
                             langs.add(lang);

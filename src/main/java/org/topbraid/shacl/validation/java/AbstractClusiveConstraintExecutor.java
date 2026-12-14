@@ -15,12 +15,12 @@ abstract class AbstractClusiveConstraintExecutor extends AbstractNativeConstrain
 
     private Predicate<Integer> condition;
 
-    private String operator;
+    private String messageKey;
 
 
-    AbstractClusiveConstraintExecutor(Predicate<Integer> condition, String operator) {
+    AbstractClusiveConstraintExecutor(Predicate<Integer> condition, String messageKey) {
         this.condition = condition;
-        this.operator = operator;
+        this.messageKey = messageKey;
     }
 
 
@@ -36,12 +36,12 @@ abstract class AbstractClusiveConstraintExecutor extends AbstractNativeConstrain
                     NodeValue value = NodeValue.makeNode(valueNode.asNode());
                     int c = NodeValue.compare(cmpValue, value);
                     if (c == Expr.CMP_INDETERMINATE) {
-                        engine.createValidationResult(constraint, focusNode, valueNode, () -> "Indeterminant comparison with " + engine.getLabelFunction().apply(constraint.getParameterValue()));
+                        engine.createValidationResult(constraint, focusNode, valueNode, "comparison.indeterminate", () -> new Object[]{engine.getLabelFunction().apply(constraint.getParameterValue())});
                     } else if (!condition.test(c)) {
-                        engine.createValidationResult(constraint, focusNode, valueNode, () -> "Value is not " + operator + " " + engine.getLabelFunction().apply(constraint.getParameterValue()));
+                        engine.createValidationResult(constraint, focusNode, valueNode, messageKey, () -> new Object[]{engine.getLabelFunction().apply(constraint.getParameterValue())});
                     }
                 } catch (ExprNotComparableException ex) {
-                    engine.createValidationResult(constraint, focusNode, valueNode, () -> "Cannot compare with " + engine.getLabelFunction().apply(constraint.getParameterValue()));
+                    engine.createValidationResult(constraint, focusNode, valueNode, "comparison.notComparable", () -> new Object[]{engine.getLabelFunction().apply(constraint.getParameterValue())});
                 }
             }
             engine.checkCanceled();

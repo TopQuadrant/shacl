@@ -25,7 +25,7 @@ class NotConstraintExecutor extends AbstractNativeConstraintExecutor {
                 valueNodeCount++;
                 Model nestedResults = hasShape(engine, constraint, focusNode, valueNode, shape, false);
                 if (nestedResults == null) {
-                    engine.createValidationResult(constraint, focusNode, valueNode, () -> "Value has shape " + engine.getLabelFunction().apply(shape));
+                    engine.createValidationResult(constraint, focusNode, valueNode, "not.violation", () -> new Object[]{engine.getLabelFunction().apply(shape)});
                 }
             }
             engine.checkCanceled();

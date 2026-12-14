@@ -29,7 +29,7 @@ class MaxCountConstraintExecutor extends AbstractNativeConstraintExecutor {
             int count = engine.getValueNodes(constraint, focusNode).size();
             valueNodeCount += count;
             if (count > maxCount) {
-                engine.createValidationResult(constraint, focusNode, null, () -> "Property may only have " + maxCount + " value" + (maxCount == 1 ? "" : "s") + ", but found " + count);
+                engine.createValidationResult(constraint, focusNode, null, "maxCount.violation", () -> new Object[]{maxCount, count});
             }
             engine.checkCanceled();
         }

@@ -27,7 +27,7 @@ class NodeConstraintExecutor extends AbstractNativeConstraintExecutor {
                 valueNodeCount++;
                 Model nestedResults = hasShape(engine, constraint, focusNode, valueNode, shape, false);
                 if (nestedResults != null) {
-                    Resource result = engine.createValidationResult(constraint, focusNode, valueNode, () -> "Value does not have shape " + engine.getLabelFunction().apply(shape));
+                    Resource result = engine.createValidationResult(constraint, focusNode, valueNode, "node.violation", () -> new Object[]{engine.getLabelFunction().apply(shape)});
                     if (engine.getConfiguration().getReportDetails()) {
                         AbstractSPARQLExecutor.addDetails(result, nestedResults);
                     }

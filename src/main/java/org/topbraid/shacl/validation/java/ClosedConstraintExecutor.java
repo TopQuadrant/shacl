@@ -54,7 +54,7 @@ class ClosedConstraintExecutor extends AbstractNativeConstraintExecutor {
                         while (it.hasNext()) {
                             Statement s = it.next();
                             if (!allowedProperties.contains(s.getPredicate())) {
-                                Resource result = engine.createValidationResult(constraint, valueNode, s.getObject(), () -> "Predicate " + engine.getLabelFunction().apply(s.getPredicate()) + " is not allowed (closed shape)");
+                                Resource result = engine.createValidationResult(constraint, valueNode, s.getObject(), "closed.violation", () -> new Object[]{engine.getLabelFunction().apply(s.getPredicate())});
                                 result.removeAll(SH.resultPath);
                                 result.addProperty(SH.resultPath, s.getPredicate());
                             }

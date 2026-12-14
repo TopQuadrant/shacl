@@ -28,7 +28,7 @@ class MinCountConstraintExecutor extends AbstractNativeConstraintExecutor {
             int count = engine.getValueNodes(constraint, focusNode).size();
             valueNodeCount += count;
             if (count < minCount) {
-                engine.createValidationResult(constraint, focusNode, null, () -> "Property needs to have at least " + minCount + " value" + (minCount == 1 ? "" : "s") + (count > 0 ? ", but found " + count : ""));
+                engine.createValidationResult(constraint, focusNode, null, "minCount.violation", () -> new Object[]{minCount, count});
             }
             engine.checkCanceled();
         }

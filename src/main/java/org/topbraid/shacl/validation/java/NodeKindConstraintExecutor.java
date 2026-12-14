@@ -40,12 +40,12 @@ class NodeKindConstraintExecutor extends AbstractNativeConstraintExecutor {
             throw new IllegalArgumentException("Unsupported sh:nodeKind " + nodeKind);
         }
         long valueNodeCount = 0;
-        String message = "Value does not have node kind " + ((Resource) nodeKind).getLocalName();
+        Object[] messageArgs = {((Resource) nodeKind).getLocalName()};
         for (RDFNode focusNode : focusNodes) {
             for (RDFNode valueNode : engine.getValueNodes(constraint, focusNode)) {
                 valueNodeCount++;
                 if (!checker.test(valueNode)) {
-                    engine.createValidationResult(constraint, focusNode, valueNode, () -> message);
+                    engine.createValidationResult(constraint, focusNode, valueNode, "nodeKind.violation", () -> messageArgs);
                 }
             }
             engine.checkCanceled();
