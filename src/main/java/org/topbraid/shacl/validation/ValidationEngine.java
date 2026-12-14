@@ -431,8 +431,9 @@ public class ValidationEngine extends AbstractEngine {
         boolean conforms = true;
         StmtIterator it = report.listProperties(SH.result);
         while (it.hasNext()) {
-            Statement s = it.next();
-            if (s.getResource().hasProperty(RDF.type, SH.ValidationResult)) {
+            Resource result = it.next().getResource();
+            // A dash:FailureResult means a constraint could not be evaluated, so conformance is not established
+            if (result.hasProperty(RDF.type, SH.ValidationResult) || result.hasProperty(RDF.type, DASH.FailureResult)) {
                 conforms = false;
                 it.close();
                 break;
